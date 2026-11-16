@@ -2,6 +2,12 @@
 
 User-facing highlights for stable releases. For full release details, see [GitHub Releases](https://github.com/nettixperu/SCI-Design-Blocks/releases).
 
+## 1.8.2 (ZIP de prueba)
+
+- Keeps Core `auto-fit` sizing for SCI responsive grids and removes `container-type: inline-size` only from those grids, avoiding a Safari/WebKit track-collapse bug without changing the final-row sizing used by desktop and tablet layouts.
+- Adds a tiny inline workaround only on singular pages that contain an SCI auto-fit grid; no JavaScript or additional CSS request.
+- Existing pages store inserted patterns as block content, so replace the affected pattern after installing this build to get the corrected layout.
+
 ## 1.8.1 (ZIP de prueba)
 
 - Centers the market selector by default and presents segmented market options as a centered, vertical list on narrow screens.
