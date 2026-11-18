@@ -28,6 +28,8 @@ if "container-type:normal" not in compatibility or "sci-auto-fit-grid" not in co
     raise SystemExit("Scoped container-type override is missing.")
 if "wp_add_inline_style" not in compatibility or "wp_enqueue_style" not in compatibility:
     raise SystemExit("The compatibility rule must reuse WordPress style enqueue APIs.")
+if any(token in compatibility for token in ("is_singular(", "get_queried_object(", "post_content")):
+    raise SystemExit("The compatibility rule must not depend on page content; synced patterns and templates must also work.")
 if count != 10:
     raise SystemExit(f"Expected 10 SCI Core Grids; checked {count}.")
 print(f"Safari grid workaround PASS: {count} SCI Core auto-fit grids use scoped containment override.")

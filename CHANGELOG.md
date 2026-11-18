@@ -2,6 +2,11 @@
 
 User-facing highlights for stable releases. For full release details, see [GitHub Releases](https://github.com/nettixperu/SCI-Design-Blocks/releases).
 
+## 1.8.3 (ZIP de prueba)
+
+- Keeps Core `auto-fit` sizing for SCI responsive grids and removes `container-type: inline-size` only from those grids, avoiding a Safari/WebKit track-collapse bug without changing the final-row sizing used by desktop and tablet layouts.
+- Emits the tiny, scoped inline workaround on frontend pages so SCI grids also work when rendered from synced patterns or block templates; it adds no JavaScript or separate CSS request.
+
 ## 1.8.2 (ZIP de prueba)
 
 - Keeps Core `auto-fit` sizing for SCI responsive grids and removes `container-type: inline-size` only from those grids, avoiding a Safari/WebKit track-collapse bug without changing the final-row sizing used by desktop and tablet layouts.
