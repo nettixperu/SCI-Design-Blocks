@@ -230,6 +230,7 @@ function render_market_pricing_block( array $attributes, string $content, $block
 		}
 		$html .= '</fieldset>';
 	}
-	$html .= '</div>' . $content . '</div>';
+	$status_format = esc_attr__( 'Precios actualizados para %1$s.', 'sci-design-blocks' );
+	$html .= '</div><span class="screen-reader-text" role="status" aria-live="polite" aria-atomic="true" data-sci-market-status data-message-format="' . $status_format . '"></span>' . $content . '</div>';
 	return $html;
 }

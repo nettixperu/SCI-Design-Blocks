@@ -51,7 +51,7 @@
 		}
 		return wrapper;
 	}
-	function update( wrapper, marketId ) {
+	function update( wrapper, marketId, announce ) {
 		const data = parse( wrapper.getAttribute( 'data-pricing' ) );
 		const scope = findScope( wrapper );
 		const market = ( data.markets || [] ).find( function ( item ) { return item.id === marketId && item.active; } ) || ( data.markets || [] ).find( function ( item ) { return item.id === wrapper.dataset.defaultMarket; } );
@@ -89,13 +89,21 @@
 			setRoute( wrapper, plan.id, market );
 		} );
 		wrapper.dataset.currentMarket = market.id;
+		if ( announce ) {
+			const status = wrapper.querySelector( '[data-sci-market-status]' );
+			if ( status ) {
+				const message = status.dataset.messageFormat || 'Precios actualizados para %1$s.';
+				const marketLabel = [ market.name || market.id, market.currency ].filter( Boolean ).join( ' · ' );
+				status.textContent = message.replace( '%1$s', marketLabel );
+			}
+		}
 	}
 	function initialize() {
 		document.querySelectorAll( rootSelector ).forEach( function ( wrapper ) { update( wrapper, wrapper.dataset.defaultMarket ); } );
 		document.addEventListener( 'change', function ( event ) {
 			if ( ! event.target.matches || ! event.target.matches( controlSelector ) ) { return; }
 			const wrapper = event.target.closest( rootSelector );
-			if ( wrapper ) { update( wrapper, event.target.value ); }
+			if ( wrapper ) { update( wrapper, event.target.value, true ); }
 		} );
 	}
 	if ( document.readyState === 'loading' ) { document.addEventListener( 'DOMContentLoaded', initialize, { once: true } ); } else { initialize(); }

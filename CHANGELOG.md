@@ -2,6 +2,12 @@
 
 User-facing highlights for stable releases. For full release details, see [GitHub Releases](https://github.com/nettixperu/SCI-Design-Blocks/releases).
 
+## 1.8.4 (ZIP de prueba)
+
+- Announces market and currency changes through one polite screen-reader status message when a visitor changes the selector.
+- Registers Product Story CSS through WordPress Core Group block styles and supplies its local file for inlining, removing the standalone render-blocking CSS request while retaining the existing pattern appearance.
+- Recognizes Market Pricing buttons as dynamically linked in the CTA placeholder check.
+
 ## 1.8.3 (ZIP de prueba)
 
 - Keeps Core `auto-fit` sizing for SCI responsive grids and removes `container-type: inline-size` only from those grids, avoiding a Safari/WebKit track-collapse bug without changing the final-row sizing used by desktop and tablet layouts.

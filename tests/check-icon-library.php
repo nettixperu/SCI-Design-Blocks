@@ -11,6 +11,7 @@ $GLOBALS['sci_test_collections']  = array();
 $GLOBALS['sci_test_icons']        = array();
 $GLOBALS['sci_test_block_styles'] = array();
 $GLOBALS['sci_test_stylesheets']  = array();
+$GLOBALS['sci_test_style_data'] = array();
 $GLOBALS['sci_test_scripts']      = array();
 $GLOBALS['sci_test_blocks']       = array();
 $GLOBALS['sci_test_block_style_assets'] = array();
@@ -44,6 +45,13 @@ function plugins_url( $path, $plugin = '' ) {
 
 function wp_register_style( $handle, $src, $deps = array(), $ver = false, $media = 'all' ) {
 	$GLOBALS['sci_test_stylesheets'][ $handle ] = compact( 'src', 'deps', 'ver', 'media' );
+	return true;
+}
+function esc_attr__( $text, $domain = null ) {
+	return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' );
+}
+function wp_style_add_data( $handle, $key, $value ) {
+	$GLOBALS['sci_test_style_data'][ $handle ][ $key ] = $value;
 	return true;
 }
 function wp_register_script( $handle, $src, $deps = array(), $ver = false, $args = array() ) {
@@ -84,9 +92,9 @@ function wp_register_icon( $name, $args ) {
 $plugin_root = getenv( 'SCI_PLUGIN_ROOT' ) ? rtrim( getenv( 'SCI_PLUGIN_ROOT' ), '/' ) : dirname( __DIR__ );
 $plugin_file = $plugin_root . '/sci-design-blocks.php';
 $plugin      = file_get_contents( $plugin_file );
-$expected_plugin_version = getenv( 'SCI_EXPECTED_VERSION' ) ? getenv( 'SCI_EXPECTED_VERSION' ) : '1.8.3';
+$expected_plugin_version = getenv( 'SCI_EXPECTED_VERSION' ) ? getenv( 'SCI_EXPECTED_VERSION' ) : '1.8.4';
 if ( PHP_VERSION_ID < 80300 ) {
-	throw new RuntimeException( 'PHP 8.3 or newer is required to run the current 1.8.3 test suite.' );
+	throw new RuntimeException( 'PHP 8.3 or newer is required to run the current 1.8.4 test suite.' );
 }
 if ( false === $plugin || ! preg_match( '/^ \* Version: ' . preg_quote( $expected_plugin_version, '/' ) . '$/m', $plugin ) || ! preg_match( '/^ \* Requires at least: 7\.1$/m', $plugin ) || ! preg_match( '/^ \* Requires PHP: 8\.3$/m', $plugin ) ) {
 	throw new RuntimeException( 'Plugin release version or platform minimum is incorrect.' );
@@ -99,11 +107,25 @@ foreach ( $GLOBALS['sci_test_hooks']['init'] as $callbacks ) {
 		call_user_func( $callback );
 	}
 }
+if ( empty( $GLOBALS['sci_test_block_style_assets']['core/group'] ) || 'sci-product-story' !== $GLOBALS['sci_test_block_style_assets']['core/group'][0]['handle'] || empty( $GLOBALS['sci_test_style_data']['sci-product-story']['path'] ) ) {
+	throw new RuntimeException( 'Product Story CSS must use the Core Group stylesheet API and inline path.' );
+}
 if (
 	! isset( $GLOBALS['sci_test_blocks']['sci-design-blocks/market-pricing'] ) ||
 	! isset( $GLOBALS['sci_test_scripts']['sci-market-pricing-editor'], $GLOBALS['sci_test_scripts']['sci-market-pricing-view'] )
 ) {
 	throw new RuntimeException( 'Expected the SCI Market Pricing block and its editor/frontend scripts to register.' );
+}
+$market_render_source = file_get_contents( $plugin_root . '/includes/market-pricing.php' );
+$market_frontend_source = file_get_contents( $plugin_root . '/assets/js-market-pricing.js' );
+if (
+	false === $market_render_source ||
+	false === strpos( $market_render_source, 'role="status" aria-live="polite" aria-atomic="true" data-sci-market-status' ) ||
+	false === strpos( $market_frontend_source, 'if ( announce )' ) ||
+	false === strpos( $market_frontend_source, "update( wrapper, event.target.value, true )" ) ||
+	false === strpos( $market_frontend_source, 'status.textContent = message.replace' )
+) {
+	throw new RuntimeException( 'Market changes must announce their update through one polite status region.' );
 }
 
 $expected_patterns = array(
@@ -196,10 +218,11 @@ if ( array( 'sci-bordered', 'sci-minimal' ) !== $style_names ) {
 	throw new RuntimeException( 'Expected exactly the opt-in Minimal and Bordered Core Accordion styles.' );
 }
 if (
-	5 !== count( $GLOBALS['sci_test_stylesheets'] ) ||
+	6 !== count( $GLOBALS['sci_test_stylesheets'] ) ||
 	! isset( $GLOBALS['sci_test_stylesheets']['sci-design-blocks-accordion-styles'] ) ||
 	! isset( $GLOBALS['sci_test_stylesheets']['sci-design-blocks-tabs-styles'] ) ||
 	! isset( $GLOBALS['sci_test_stylesheets']['sci-design-blocks-editorial-image-styles'] ) ||
+		! isset( $GLOBALS['sci_test_stylesheets']['sci-product-story'] ) ||
 	! isset( $GLOBALS['sci_test_stylesheets']['sci-market-pricing'] )
 ) {
 	throw new RuntimeException( 'Expected stylesheet handles for Accordion, Tabs, editorial images, button hover, and Market Pricing.' );
@@ -208,6 +231,7 @@ $expected_block_style_assets = array(
 	'core/accordion'         => array( array( 'handle' => 'sci-design-blocks-accordion-styles' ) ),
 	'core/tabs'              => array( array( 'handle' => 'sci-design-blocks-tabs-styles' ) ),
 	'core/post-featured-image' => array( array( 'handle' => 'sci-design-blocks-editorial-image-styles' ) ),
+	'core/group'              => array( array( 'handle' => 'sci-product-story' ) ),
 	'core/button'              => array(
 		array(
 			'handle' => 'sci-design-blocks-button-hover',
@@ -285,7 +309,15 @@ if ( 31 !== count( $GLOBALS['sci_test_patterns'] ) ) {
 
 foreach ( $GLOBALS['sci_test_patterns'] as $pattern_name => $pattern ) {
 	preg_match_all( '/\bid=["\']([^"\']+)["\']/', $pattern['content'], $target_matches );
-	$targets = $target_matches[1];
+	$targets                  = $target_matches[1];
+	$market_pricing_plan_ids  = array();
+	if (
+		'sci-design-blocks/pricing-market-selector' === $pattern_name &&
+		preg_match( '/<!-- wp:sci-design-blocks\/market-pricing\s+(.+?)\s*-->/', $pattern['content'], $market_block )
+	) {
+		$market_attributes       = json_decode( $market_block[1], true );
+		$market_pricing_plan_ids = array_column( is_array( $market_attributes['plans'] ?? null ) ? $market_attributes['plans'] : array(), 'id' );
+	}
 	preg_match_all( '/<!-- wp:button(?:\s+(\{.*?\}))?\s*-->(.*?)<!-- \/wp:button -->/s', $pattern['content'], $button_matches, PREG_SET_ORDER );
 	foreach ( $button_matches as $button ) {
 		$button_attributes = $button[1] ?? '';
@@ -294,21 +326,35 @@ foreach ( $GLOBALS['sci_test_patterns'] as $pattern_name => $pattern ) {
 		}
 	}
 
-	if ( ! preg_match_all( '/<a\b([^>]*)>(.*?)<\/a>/s', $pattern['content'], $anchor_matches, PREG_SET_ORDER ) ) {
+	if ( ! preg_match_all( '/<a\b([^>]*)>(.*?)<\/a>/s', $pattern['content'], $anchor_matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
 		continue;
 	}
 
 	foreach ( $anchor_matches as $anchor ) {
-		if ( preg_match( '/\bhref=["\']#([^"\']+)["\']/', $anchor[1], $fragment_match ) && ! in_array( $fragment_match[1], $targets, true ) ) {
+		if ( preg_match( '/\bhref=["\']#([^"\']+)["\']/', $anchor[1][0], $fragment_match ) && ! in_array( $fragment_match[1], $targets, true ) ) {
 			throw new RuntimeException( 'Internal CTA fragment has no target in ' . $pattern_name . ': #' . $fragment_match[1] );
 		}
 
-		if ( preg_match( '/\bhref\s*=/', $anchor[1] ) ) {
+		if ( preg_match( '/\bhref\s*=/', $anchor[1][0] ) ) {
 			continue;
 		}
 
-		$label = strtolower( strip_tags( $anchor[2] ) );
-		if ( false === strpos( $label, 'configure link before publishing' ) && false === strpos( $label, 'configurar enlace antes de publicar' ) && false === strpos( $label, 'configura el enlace antes de publicar' ) ) {
+		$label                    = strtolower( preg_replace( '/\s+/', ' ', trim( strip_tags( $anchor[2][0] ) ) ) );
+		$is_dynamic_market_button = false;
+		$before_anchor            = substr( $pattern['content'], 0, $anchor[0][1] );
+		$button_start             = strrpos( $before_anchor, '<!-- wp:button' );
+		$button_end               = strrpos( $before_anchor, '<!-- /wp:button' );
+		if (
+			'sci-design-blocks/pricing-market-selector' === $pattern_name &&
+			false !== $button_start &&
+			( false === $button_end || $button_start > $button_end ) &&
+			preg_match( '/^<!-- wp:button\s+(\{.*?\})\s*-->/s', substr( $before_anchor, $button_start ), $button_attributes_match )
+		) {
+			$button_json = json_decode( $button_attributes_match[1], true );
+			$plan_id     = is_array( $button_json ) ? ( $button_json['sciMarketPlanId'] ?? '' ) : '';
+			$is_dynamic_market_button = '' !== $plan_id && in_array( $plan_id, $market_pricing_plan_ids, true );
+		}
+		if ( ! $is_dynamic_market_button && false === strpos( $label, 'configure link before publishing' ) && false === strpos( $label, 'configurar enlace antes de publicar' ) && false === strpos( $label, 'configura el enlace antes de publicar' ) ) {
 			throw new RuntimeException( 'Unlinked Core Button must be clearly marked as an editor placeholder in ' . $pattern_name . '.' );
 		}
 	}

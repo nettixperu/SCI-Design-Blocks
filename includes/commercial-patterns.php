@@ -7,6 +7,36 @@
 
 namespace SCI\DesignBlocks;
 
+add_action( 'init', __NAMESPACE__ . '\\register_product_story_styles', 20 );
+
+/**
+ * Register the Product Story styling through the Core Group block asset API.
+ *
+ * WordPress can load this style only when a Core Group is rendered and inline
+ * the small stylesheet, avoiding a separate render-blocking request.
+ *
+ * @return void
+ */
+function register_product_story_styles(): void {
+	$style_handle = 'sci-product-story';
+	$plugin_file  = dirname( __DIR__ ) . '/sci-design-blocks.php';
+	$style_file   = dirname( __DIR__ ) . '/assets/css/product-story.css';
+
+	if ( ! is_readable( $style_file ) ) {
+		return;
+	}
+
+	$version = (string) filemtime( $style_file );
+	wp_register_style(
+		$style_handle,
+		plugins_url( 'assets/css/product-story.css', $plugin_file ),
+		array(),
+		$version
+	);
+	wp_style_add_data( $style_handle, 'path', $style_file );
+	wp_enqueue_block_style( 'core/group', array( 'handle' => $style_handle ) );
+}
+
 /** Register the M7 section, service, pricing and CTA patterns. */
 function register_commercial_patterns(): void {
 	$patterns = array(
