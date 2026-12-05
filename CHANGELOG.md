@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.5 (ZIP de prueba)
+
+- Makes the SCI comparison table's horizontal scroll region keyboard reachable and gives it a Spanish accessible name and a scoped arrow-key scroll handler, loaded inline only when rendered.
+- Centers the final card in two-column service and market-pricing grids at tablet widths.
+- Replaces Product Story's fixed colors and gradients with editable WordPress theme palette presets; removes its now-unused stylesheet request.
+- Safely normalizes missing market price values without PHP warnings.
+- Existing pages keep their saved pattern markup; reinsert or update the affected pattern to receive these changes.
+
 User-facing highlights for stable releases. For full release details, see [GitHub Releases](https://github.com/nettixperu/SCI-Design-Blocks/releases).
 
 ## 1.8.4 (ZIP de prueba)

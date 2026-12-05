@@ -9,11 +9,11 @@ Build editorial, commercial, and interface layouts from WordPress Core blocks—
 [![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/supported-versions.php)
 [![License: GPL-2.0-or-later](https://img.shields.io/badge/License-GPL--2.0--or--later-blue.svg)](COPYING.md)
 
-**Current source and test package:** 1.8.4. It is a test build and is not a tagged or production release. The latest published GitHub release remains [SCI Design Blocks 1.4.0](https://github.com/nettixperu/SCI-Design-Blocks/releases/tag/v1.4.0).
+**Current source and test package:** 1.8.5. It is a test build and is not a tagged or production release. The latest published GitHub release remains [SCI Design Blocks 1.4.0](https://github.com/nettixperu/SCI-Design-Blocks/releases/tag/v1.4.0).
 
 ## What’s included
 
-The 1.8.4 source contains 31 patterns, 83 icons, seven Core Block Styles, and one optional dynamic Gutenberg block: SCI Market Pricing. Published 1.4.0 remains immutable and contains 20 patterns, 83 icons, two Accordion styles, four Tabs styles, and an optional Featured Image Hover Zoom style.
+The 1.8.5 source contains 31 patterns, 83 icons, seven Core Block Styles, and one optional dynamic Gutenberg block: SCI Market Pricing. Published 1.4.0 remains immutable and contains 20 patterns, 83 icons, two Accordion styles, four Tabs styles, and an optional Featured Image Hover Zoom style.
 
 | Family | Included |
 | --- | --- |
@@ -56,6 +56,7 @@ Stable release 1.4.0 requirements: WordPress 7.1+, PHP 7.4+, and the WordPress B
 3. Save or publish your post or template.
 
 CTA buttons in pattern examples are Core Button placeholders. Set and verify a real destination in the editor before publishing; the examples do not invent site-specific URLs.
+Updates to pattern files apply to new insertions. Existing pages keep their saved blocks; update or replace the affected pattern in the editor to receive the accessibility, tablet alignment, and palette changes.
 
 There is no proprietary builder workflow.
 
@@ -77,11 +78,11 @@ No approved product screenshots are currently included in the repository. We do 
 
 ## Accessibility and performance
 
-Patterns rely on Core block semantics and interactions where available, including Core Table semantics and Core Accordion/Tabs behavior. Hover Zoom is opt-in and respects `prefers-reduced-motion`. This project does not claim formal WCAG certification. SCI Market Pricing adds a small frontend script only on pages containing the block; it has no external runtime dependencies. Fluent Forms must define fixed payment items/prices for each market's currency and accept the `plan` value as a selection/default. No performance benchmark claims are made.
+Patterns rely on Core block semantics and interactions where available, including Core Table semantics and Core Accordion/Tabs behavior. The SCI comparison table keeps its Core structure and makes its horizontal scroll region keyboard reachable with no extra request; Product Story uses editable theme color presets. Hover Zoom is opt-in and respects `prefers-reduced-motion`. This project does not claim formal WCAG certification. SCI Market Pricing adds a small frontend script only on pages containing the block; it has no external runtime dependencies. Fluent Forms must define fixed payment items/prices for each market's currency and accept the `plan` value as a selection/default. No performance benchmark claims are made.
 
 ## Releases
 
-The latest published stable release is **SCI Design Blocks 1.4.0**. Version 1.8.4 is a test package and has not been tagged as a GitHub release.
+The latest published stable release is **SCI Design Blocks 1.4.0**. Version 1.8.5 is a test package and has not been tagged as a GitHub release.
 
 - [Download SCI Design Blocks 1.4.0](https://github.com/nettixperu/SCI-Design-Blocks/releases/download/v1.4.0/sci-design-blocks-1.4.0.zip)
 - [Read the 1.4.0 release notes](https://github.com/nettixperu/SCI-Design-Blocks/releases/tag/v1.4.0)

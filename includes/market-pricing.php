@@ -169,13 +169,19 @@ function market_pricing_normalize( $markets_raw, $plans_raw ): array {
 		$raw_prices = is_array( $plan['prices'] ?? null ) ? $plan['prices'] : array();
 		foreach ( $market_ids as $market_id ) {
 			$raw = is_array( $raw_prices[ $market_id ] ?? null ) ? $raw_prices[ $market_id ] : array();
-			$amount = is_scalar( $raw['amount'] ?? '' ) ? (string) $raw['amount'] : '';
-			$annual_amount = is_scalar( $raw['annualAmount'] ?? '' ) ? (string) $raw['annualAmount'] : '';
+			$amount_raw = $raw['amount'] ?? '';
+			$annual_amount_raw = $raw['annualAmount'] ?? '';
+			$period_raw = $raw['period'] ?? '';
+			$annual_note_raw = $raw['annualNote'] ?? '';
+			$amount = is_scalar( $amount_raw ) ? (string) $amount_raw : '';
+			$annual_amount = is_scalar( $annual_amount_raw ) ? (string) $annual_amount_raw : '';
+			$period = is_scalar( $period_raw ) ? (string) $period_raw : '';
+			$annual_note = is_scalar( $annual_note_raw ) ? (string) $annual_note_raw : '';
 			$prices[ $market_id ] = array(
 				'amount' => preg_match( '/^\\d{1,12}(?:\\.\\d{1,3})?$/', $amount ) ? $amount : '',
 				'annualAmount' => preg_match( '/^\\d{1,12}(?:\\.\\d{1,3})?$/', $annual_amount ) ? $annual_amount : '',
-				'period' => sanitize_text_field( is_scalar( $raw['period'] ?? '' ) ? (string) $raw['period'] : '' ),
-				'annualNote' => sanitize_text_field( is_scalar( $raw['annualNote'] ?? '' ) ? (string) $raw['annualNote'] : '' ),
+				'period' => sanitize_text_field( $period ),
+				'annualNote' => sanitize_text_field( $annual_note ),
 			);
 		}
 		$plans[] = array( 'id' => $id, 'name' => $name, 'prices' => $prices );

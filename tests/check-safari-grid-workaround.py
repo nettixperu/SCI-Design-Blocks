@@ -30,6 +30,14 @@ if "wp_add_inline_style" not in compatibility or "wp_enqueue_style" not in compa
     raise SystemExit("The compatibility rule must reuse WordPress style enqueue APIs.")
 if any(token in compatibility for token in ("is_singular(", "get_queried_object(", "post_content")):
     raise SystemExit("The compatibility rule must not depend on page content; synced patterns and templates must also work.")
+for name in ("sci-service-cards.html", "sci-pricing-market-selector.html"):
+    content = (ROOT / "patterns" / name).read_text(encoding="utf-8")
+    if "sci-center-orphan-grid" not in content:
+        raise SystemExit(f"{name}: tablet orphan-centering class is missing.")
+if "sci-center-orphan-grid.is-layout-grid>:last-child:nth-child(odd)" not in compatibility:
+    raise SystemExit("Tablet orphan-centering rule is missing or unscoped.")
+if "@media (min-width:782px) and (max-width:900px)" not in compatibility:
+    raise SystemExit("Tablet orphan-centering range is missing.")
 if count != 10:
     raise SystemExit(f"Expected 10 SCI Core Grids; checked {count}.")
 print(f"Safari grid workaround PASS: {count} SCI Core auto-fit grids use scoped containment override.")

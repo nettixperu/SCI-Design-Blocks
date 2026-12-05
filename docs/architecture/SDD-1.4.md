@@ -74,15 +74,15 @@ Prices, descriptions, billing text, optional setup pricing, features, and CTAs r
 
 - Core Table with caption, header row, column headers, and row-header cells where appropriate.
 - Preserve normal table semantics and Core editing. Do not recreate the table with Groups or a custom block.
-- Internal horizontal scrolling on mobile is accepted; no global destructive page overflow was observed by the Product Owner. Do not transform the table into cards or add a custom highlighted column.
+- Internal horizontal scrolling on mobile is accepted; keep the Core Table structure and add keyboard focus plus an accessible name to the SCI comparison table's scroll region. Do not transform the table into cards or add a custom highlighted column.
 
 ## 4. Theme, responsiveness, and accessibility
 
 - Inherit theme typography; use Core editable color/background, spacing, border, and button controls. Do not hardcode SCI/Nettix colors or font families.
 - The featured card may use an available Core/theme preset. Theme authors and users remain able to change it.
-- Core Grid and Core Table supply responsive behavior; no SCI layout CSS or media queries are introduced.
+- Core Grid and Core Table supply responsive behavior. A narrowly scoped tablet rule may center the final item in SCI's three-card service and market-pricing grids; it must not alter desktop or single-column mobile layouts.
 - Keep plan names as headings with sensible document hierarchy, feature descriptions as readable text/List items, CTAs as Core Buttons, and comparison relationships in a semantic Core Table with caption/header cells.
-- No meaning may depend on color alone. No custom ARIA or JavaScript interaction is required.
+- No meaning may depend on color alone. The SCI comparison table may add a localized accessible name and a scoped arrow-key handler for its horizontal scroll region; load this small inline script only when the marked table is rendered.
 
 ## 5. Non-goals and security boundaries
 

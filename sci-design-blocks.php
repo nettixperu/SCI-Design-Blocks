@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SCI Design Blocks
  * Description: Reusable editorial and corporate compositions built from WordPress Core blocks.
- * Version: 1.8.4
+ * Version: 1.8.5
  * Requires at least: 7.1
  * Requires PHP: 8.3
  * Author: Martín
@@ -27,6 +27,7 @@ require_once __DIR__ . '/includes/page-title-setting.php';
 require_once __DIR__ . '/includes/button-styles.php';
 require_once __DIR__ . '/includes/market-pricing.php';
 require_once __DIR__ . '/includes/grid-layout-compatibility.php';
+require_once __DIR__ . '/includes/comparison-table-accessibility.php';
 
 add_action( 'init', __NAMESPACE__ . '\register_feature_patterns' );
 add_action( 'init', __NAMESPACE__ . '\register_editorial_query_patterns', 11 );
@@ -419,7 +420,3 @@ HTML,
 		);
 	}
 }
-
-add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'sci-product-story', plugins_url( 'assets/css/product-story.css', __FILE__ ), array(), '1.5.1' );
-} );
